@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>AAA HR Portal - Management Demo</title>
+  <style>
+    :root {
+      --navy: #031b44;
+      --navy-2: #062859;
+      --blue: #0b5ce5;
+      --blue-2: #084bc4;
+      --canvas: #f5f7fb;
+      --surface: #ffffff;
+      --ink: #11264b;
+      --muted: #687792;
+      --line: #dce4ef;
+      --green: #119c55;
+      --amber: #e99100;
+      --red: #e93f55;
+      --shadow: 0 8px 24px rgba(15, 35, 70, .08);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 30; width: 268px;
+      display: flex; flex-direction: column; overflow-y: auto;
+      color: white; background: linear-gradient(180deg, var(--navy), var(--navy-2) 62%, #021532);
+      box-shadow: 10px 0 30px rgba(3, 27, 68, .10);
+    }
+    .brand { padding: 18px 18px 14px; border-bottom: 1px solid rgba(255,255,255,.10); }
+    .brand-box { min-height: 72px; display: grid; place-items: center; padding: 8px; overflow: hidden; border-radius: 12px; background: white; }
+    .brand-box img { display: block; width: 100%; max-height: 60px; object-fit: contain; }
+    .brand p { margin: 10px 0 0; color: #a9c0e0; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+    .nav { display: grid; gap: 7px; padding: 20px 13px; }
+    .nav button { height: 52px; display: flex; align-items: center; gap: 13px; padding: 0 15px; border: 0; border-radius: 11px; color: #d4e2f7; background: transparent; text-align: left; }
+    .nav button:hover { color: white; background: rgba(255,255,255,.08); }
+    .nav button.active { color: white; background: linear-gradient(135deg, #1268f2, #0753d7); box-shadow: 0 8px 20px rgba(0,68,193,.28); }
+    .nav-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; color: inherit; background: rgba(255,255,255,.10); font-size: 11px; font-weight: 800; }
+    .sidebar-foot { margin-top: auto; padding: 18px; }
+    .secure { display: flex; gap: 11px; padding: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.06); }
+    .secure-mark { width: 32px; height: 32px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: #76ccff; background: rgba(118,204,255,.12); font-weight: 800; }
+    .secure strong, .secure small { display: block; }
+    .secure strong { margin-top: 1px; font-size: 12px; }
+    .secure small { margin-top: 4px; color: #9fb8da; font-size: 10px; }
+    .body { min-height: 100vh; padding-left: 268px; }
+    .topbar { position: sticky; top: 0; z-index: 20; min-height: 86px; display: flex; align-items: center; gap: 24px; padding: 15px 30px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
+    .menu { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .top-title { min-width: 215px; }
+    .top-title strong, .top-title small { display: block; }
+    .top-title strong { font-size: 18px; }
+    .top-title small { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .search { width: min(420px, 36vw); height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #ccd7e6; border-radius: 10px; background: white; }
+    .search span { color: #73829c; font-size: 18px; }
+    .search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; }
+    .profile { margin-left: auto; display: flex; align-items: center; gap: 11px; padding-left: 20px; border-left: 1px solid var(--line); }
+    .avatar { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 50%; color: white; background: linear-gradient(135deg, #0b5ce5, #243fc4); font-size: 12px; font-weight: 800; }
+    .profile strong, .profile small { display: block; }
+    .profile strong { font-size: 12px; }
+    .profile small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .content { padding: 25px 30px 46px; }
+    .demo-banner { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 20px; padding: 11px 15px; border: 1px solid #f2d48a; border-radius: 10px; color: #7b5200; background: #fff8df; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .demo-banner i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .heading h1 { margin: 6px 0 5px; font-size: clamp(27px, 2.2vw, 35px); line-height: 1.1; letter-spacing: -.04em; }
+    .heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .actions { display: flex; gap: 10px; }
+    .btn { height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border: 1px solid #cbd6e5; border-radius: 9px; color: #31496d; background: white; font-size: 12px; font-weight: 700; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(15,35,70,.09); }
+    .btn.primary { color: white; border-color: var(--blue); background: linear-gradient(135deg, #1267f2, var(--blue)); }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; margin-bottom: 18px; }
+    .metric { min-height: 142px; display: flex; gap: 15px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: var(--shadow); }
+    .metric-icon { width: 50px; height: 50px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: white; font-size: 13px; font-weight: 900; }
+    .metric-icon.blue { background: linear-gradient(135deg,#1266ff,#0649d7); }
+    .metric-icon.green { background: linear-gradient(135deg,#16ae62,#087c41); }
+    .metric-icon.amber { background: linear-gradient(135deg,#ffad0c,#dd8200); }
+    .metric-icon.red { background: linear-gradient(135deg,#f2435a,#d92942); }
+    .metric p { margin: 1px 0 4px; color: #50617f; font-size: 12px; font-weight: 650; }
+    .metric strong { display: block; font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+    .metric small { display: block; margin-top: 11px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .grid { display: grid; grid-template-columns: .92fr 1.55fr; gap: 18px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: var(--shadow); }
+    .panel-head { min-height: 75px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 21px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0 0 4px; font-size: 16px; }
+    .panel-head p { margin: 0; color: var(--muted); font-size: 10px; }
+    .link-btn { padding: 5px; border: 0; color: var(--blue); background: transparent; font-size: 11px; font-weight: 700; }
+    .expiry { display: flex; align-items: center; gap: 12px; margin: 0 16px; padding: 14px 2px; border-bottom: 1px solid var(--line); }
+    .expiry:last-of-type { border-bottom: 0; }
+    .expiry-badge { width: 43px; height: 43px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 11px; font-size: 11px; font-weight: 900; }
+    .expiry-badge.red { color: var(--red); background: #ffe6ea; }
+    .expiry-badge.amber { color: #c57500; background: #fff1c9; }
+    .expiry-copy { min-width: 0; flex: 1; }
+    .expiry-copy div { display: flex; justify-content: space-between; gap: 12px; }
+    .expiry-copy strong { font-size: 12px; }
+    .expiry-copy b { color: var(--red); font-size: 16px; }
+    .bar { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 10px; background: #e9edf3; }
+    .bar i { height: 100%; display: block; border-radius: inherit; }
+    .bar i.red { width: 78%; background: var(--red); }
+    .bar i.amber { width: 54%; background: var(--amber); }
+    .note { display: flex; align-items: center; justify-content: space-between; margin: 15px; padding: 12px; border-radius: 10px; color: #254d85; background: #eff7ff; font-size: 10px; }
+    .note b { color: var(--blue); font-size: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { height: 44px; padding: 0 17px; color: #697793; background: #fbfcfe; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+    td { height: 64px; padding: 0 17px; border-top: 1px solid var(--line); color: #405270; font-size: 11px; white-space: nowrap; }
+    .person { display: flex; align-items: center; gap: 10px; }
+    .person-icon { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; color: #174cae; background: #dce8ff; font-size: 10px; font-weight: 800; }
+    .person strong, .person small { display: block; }
+    .person strong { color: var(--ink); font-size: 11px; }
+    .person small { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .status { min-width: 66px; display: inline-flex; align-items: center; justify-content: center; padding: 7px 9px; border-radius: 999px; font-size: 9px; font-weight: 750; }
+    .status.active { color: #087541; background: #e1f8e8; }
+    .status.leave { color: #9b6200; background: #fff2d2; }
+    .view { display: none; }
+    .view.active { display: block; animation: reveal .18s ease; }
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 18px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    .summary div { min-height: 76px; display: flex; align-items: center; gap: 10px; padding: 14px 19px; border-right: 1px solid var(--line); }
+    .summary div:last-child { border-right: 0; }
+    .summary strong { color: var(--blue); font-size: 23px; }
+    .summary span { color: var(--muted); font-size: 10px; }
+    .directory-tools { display: flex; align-items: center; gap: 10px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+    .directory-tools input, .directory-tools select { height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); outline: 0; background: #fbfcfe; font-size: 11px; }
+    .directory-tools input { min-width: 240px; flex: 1; }
+    .directory-tools select { min-width: 160px; }
+    .module-hero { min-height: 205px; display: grid; grid-template-columns: auto 1fr 230px; align-items: center; gap: 24px; margin-bottom: 18px; padding: 29px; }
+    .module-icon { width: 78px; height: 78px; display: grid; place-items: center; border-radius: 20px; color: white; background: linear-gradient(135deg,#1069fa,#293fc4); box-shadow: 0 14px 30px rgba(11,92,229,.21); font-size: 17px; font-weight: 900; }
+    .module-hero h2 { margin: 8px 0 7px; font-size: 24px; }
+    .module-hero p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .live { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .chart { height: 130px; display: flex; align-items: flex-end; justify-content: center; gap: 11px; }
+    .chart i { width: 27px; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg,#4c94ff,#0b5ce5); }
+    .chart i:nth-child(1) { height: 48px; opacity: .45; }
+    .chart i:nth-child(2) { height: 84px; opacity: .65; }
+    .chart i:nth-child(3) { height: 115px; }
+    .chart i:nth-child(4) { height: 70px; opacity: .55; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .info-card { min-height: 165px; padding: 21px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: var(--shadow); }
+    .info-card .tag { display: inline-flex; padding: 6px 9px; border-radius: 7px; color: var(--blue); background: #e7f0ff; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .info-card h3 { margin: 17px 0 8px; font-size: 16px; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .info-card strong { display: block; margin-top: 15px; color: var(--ink); font-size: 21px; }
+    .progress { height: 7px; margin-top: 14px; overflow: hidden; border-radius: 9px; background: #e9eef5; }
+    .progress i { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#0b5ce5,#4c94ff); }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 80; max-width: 360px; padding: 13px 17px; border-radius: 11px; color: white; background: #102a54; box-shadow: 0 16px 45px rgba(3,27,68,.25); font-size: 11px; font-weight: 650; transform: translateY(130%); opacity: 0; transition: .2s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .overlay { position: fixed; inset: 0; z-index: 25; display: none; background: rgba(3,17,42,.48); }
+    @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 1120px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .module-hero { grid-template-columns: auto 1fr; }
+      .module-hero .chart { display: none; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.show { display: block; }
+      .body { padding-left: 0; }
+      .menu { display: inline-grid; place-items: center; }
+      .topbar { padding: 12px 16px; }
+      .search { display: none; }
+      .content { padding: 20px 16px 38px; }
+      .profile div:last-child { display: none; }
+      .heading { align-items: flex-start; flex-direction: column; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .summary div:nth-child(2) { border-right: 0; }
+      .summary div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 580px) {
+      .top-title { min-width: 0; }
+      .top-title small { display: none; }
+      .metrics, .cards { grid-template-columns: 1fr; }
+      .heading .actions { width: 100%; }
+      .heading .btn { flex: 1; }
+      .directory-tools { align-items: stretch; flex-direction: column; }
+      .directory-tools input, .directory-tools select { width: 100%; min-width: 0; }
+      .module-hero { grid-template-columns: 1fr; }
+      .module-icon { width: 60px; height: 60px; border-radius: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-box"><img src="public/aaa-services-logo.jpg" alt="AAA Services"></div>
+        <p>Human Resources Portal</p>
+      </div>
+      <nav class="nav" aria-label="Portal modules">
+        <button class="active" data-view="dashboard"><span class="nav-icon">DB</span>Dashboard</button>
+        <button data-view="employees"><span class="nav-icon">EM</span>Employees</button>
+        <button data-view="documents"><span class="nav-icon">DC</span>Documents</button>
+        <button data-view="attendance"><span class="nav-icon">AT</span>Leave & Attendance</button>
+        <button data-view="payroll"><span class="nav-icon">WP</span>Payroll & WPS</button>
+        <button data-view="contracts"><span class="nav-icon">CV</span>Contracts & Visas</button>
+        <button data-view="assets"><span class="nav-icon">AS</span>Company Assets</button>
+        <button data-view="settings"><span class="nav-icon">ST</span>Settings</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="secure"><span class="secure-mark">S</span><div><strong>HR/Admin Access</strong><small>Secure production access planned</small></div></div>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="body">
+      <header class="topbar">
+        <button class="menu" id="menu" aria-label="Open navigation">MENU</button>
+        <div class="top-title"><strong id="topTitle">Dashboard</strong><small>AAA Services - HR Administration</small></div>
+        <label class="search"><span>&#9906;</span><input id="globalSearch" type="search" placeholder="Search employees or records"></label>
+        <div class="profile"><span class="avatar">HR</span><div><strong>HR Administrator</strong><small>Management Demo</small></div></div>
+      </header>
+
+      <main class="content">
+        <div class="demo-banner"><i></i>Management demonstration - sample data only - no real employee information</div>
+
+        <section class="view active" id="dashboard">
+          <div class="heading"><div><span class="eyebrow">HR Overview</span><h1>Good morning, HR Admin</h1><p>Here is today&apos;s workforce and compliance overview.</p></div><div class="actions"><button class="btn demo-action">Import Employees</button><button class="btn primary demo-action">+ Add Employee</button></div></div>
+          <div class="metrics">
+            <article class="metric"><span class="metric-icon blue">100</span><div><p>Total Employees</p><strong>100</strong><small>Across 8 departments and 4 locations</small></div></article>
+            <article class="metric"><span class="metric-icon green">94</span><div><p>Active Employees</p><strong>94</strong><small>94% of the registered workforce</small></div></article>
+            <article class="metric"><span class="metric-icon amber">04</span><div><p>On Leave Today</p><strong>4</strong><small>2 annual leave and 2 sick leave</small></div></article>
+            <article class="metric"><span class="metric-icon red">09</span><div><p>Expiring Soon</p><strong>9</strong><small>Documents due within 60 days</small></div></article>
+          </div>
+          <div class="grid">
+            <article class="panel">
+              <div class="panel-head"><div><h2>Expiry Alerts</h2><p>Documents requiring HR attention</p></div><button class="link-btn" data-go="contracts">View all</button></div>
+              <div class="expiry"><span class="expiry-badge red">RC</span><div class="expiry-copy"><div><strong>Resident Cards</strong><b>4</b></div><span class="bar"><i class="red"></i></span></div></div>
+              <div class="expiry"><span class="expiry-badge amber">PP</span><div class="expiry-copy"><div><strong>Passports</strong><b>3</b></div><span class="bar"><i class="amber"></i></span></div></div>
+              <div class="expiry"><span class="expiry-badge amber">VS</span><div class="expiry-copy"><div><strong>Employment Visas</strong><b>2</b></div><span class="bar"><i class="amber"></i></span></div></div>
+              <div class="note"><span>Compliance score</span><b>96%</b></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h2>Employee Overview</h2><p>Sample records for management presentation</p></div><button class="link-btn" data-go="employees">View directory</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Resident Card</th><th>Status</th></tr></thead><tbody id="dashboardRows"></tbody></table></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="employees">
+          <div class="heading"><div><span class="eyebrow">Workforce Records</span><h1>Employee Directory</h1><p>Central register for employee identity, employment and contact information.</p></div><div class="actions"><button class="btn demo-action">Import Excel</button><button class="btn primary demo-action">+ Add Employee</button></div></div>
+          <div class="summary"><div><strong>100</strong><span>Total employees</span></div><div><strong>94</strong><span>Active</span></div><div><strong>8</strong><span>Departments</span></div><div><strong>4</strong><span>Work locations</span></div></div>
+          <article class="panel">
+            <div class="directory-tools"><input id="employeeSearch" type="search" placeholder="Search employee name, code or designation"><select id="departmentFilter"><option>All departments</option><option>Accounts</option><option>HR & Admin</option><option>Operations</option><option>Procurement</option><option>Sales</option><option>Site Operations</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Designation</th><th>Mobile</th><th>RC Expiry</th><th>Status</th></tr></thead><tbody id="employeeRows"></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="view" id="documents">
+          <div class="heading"><div><span class="eyebrow">Document Control</span><h1>Employee Documents</h1><p>Passport, resident-card, contract and visa document register.</p></div><div class="actions"><button class="btn primary demo-action">Upload Document</button></div></div>
+          <article class="panel module-hero"><span class="module-icon">DOC</span><div><span class="live">Document register ready</span><h2>One secure record for every employee</h2><p>The production portal will store files securely with role-based access, renewal reminders and an audit history.</p></div><div class="chart"><i></i><i></i><i></i><i></i></div></article>
+          <div class="cards"><article class="info-card"><span class="tag">Passport</span><h3>Passport Files</h3><p>Verified passport copies with issue and expiry dates.</p><strong>98 / 100</strong><div class="progress"><i style="width:98%"></i></div></article><article class="info-card"><span class="tag">Resident Card</span><h3>Resident Cards</h3><p>Front and back copies with automated renewal alerts.</p><strong>100 / 100</strong><div class="progress"><i style="width:100%"></i></div></article><article class="info-card"><span class="tag">Contracts</span><h3>Signed Contracts</h3><p>Signed employment agreements and amendments.</p><strong>96 / 100</strong><div class="progress"><i style="width:96%"></i></div></article></div>
+        </section>
+
+        <section class="view" id="attendance">
+          <div class="heading"><div><span class="eyebrow">Time Management</span><h1>Leave & Attendance</h1><p>Daily attendance status, leave applications and approval tracking.</p></div><div class="actions"><button class="btn demo-action">Attendance Report</button><button class="btn primary demo-action">+ Record Leave</button></div></div>
+          <article class="panel module-hero"><span class="module-icon">ATT</span><div><span class="live">August 2026 overview</span><h2>Attendance control at a glance</h2><p>Monitor present, absent, leave and late-arrival records across offices and project sites.</p></div><div class="chart"><i></i><i></i><i></i><i></i></div></article>
+          <div class="cards"><article class="info-card"><span class="tag">Today</span><h3>Present</h3><p>Employees checked in across all locations.</p><strong>92</strong></article><article class="info-card"><span class="tag">Approved</span><h3>On Leave</h3><p>Approved annual and sick-leave records.</p><strong>4</strong></article><article class="info-card"><span class="tag">Review</span><h3>Late / Absent</h3><p>Records awaiting HR review and confirmation.</p><strong>4</strong></article></div>
+        </section>
+
+        <section class="view" id="payroll">
+          <div class="heading"><div><span class="eyebrow">Salary Administration</span><h1>Payroll & WPS</h1><p>Salary calculations, allowances, deductions and WPS processing.</p></div><div class="actions"><button class="btn demo-action">Payroll Report</button><button class="btn primary demo-action">Process Payroll</button></div></div>
+          <article class="panel module-hero"><span class="module-icon">WPS</span><div><span class="live">Demo cycle - August 2026</span><h2>Controlled monthly payroll workflow</h2><p>Prepare, review, approve and track salary payments before generating the WPS submission.</p></div><div class="chart"><i></i><i></i><i></i><i></i></div></article>
+          <div class="cards"><article class="info-card"><span class="tag">Employees</span><h3>Payroll Headcount</h3><p>Employees included in the current salary cycle.</p><strong>100</strong></article><article class="info-card"><span class="tag">OMR</span><h3>Gross Payroll</h3><p>Sample value shown for presentation purposes only.</p><strong>27,850.000</strong></article><article class="info-card"><span class="tag">Status</span><h3>WPS Submission</h3><p>Approval and bank submission status tracking.</p><strong style="color:var(--amber)">Draft</strong></article></div>
+        </section>
+
+        <section class="view" id="contracts">
+          <div class="heading"><div><span class="eyebrow">Compliance Management</span><h1>Contracts & Visas</h1><p>Employment contracts, visas, labour cards and renewal schedules.</p></div><div class="actions"><button class="btn primary demo-action">Renewal Report</button></div></div>
+          <article class="panel module-hero"><span class="module-icon">VISA</span><div><span class="live">Automated alert model</span><h2>Never miss an important expiry</h2><p>Configurable 90, 60 and 30-day reminders help HR plan renewals and maintain compliance.</p></div><div class="chart"><i></i><i></i><i></i><i></i></div></article>
+          <div class="cards"><article class="info-card"><span class="tag">Contracts</span><h3>Active Contracts</h3><p>Signed and currently valid employment contracts.</p><strong>96</strong></article><article class="info-card"><span class="tag">Visas</span><h3>Renewals Due</h3><p>Visa renewals due during the next 60 days.</p><strong>2</strong></article><article class="info-card"><span class="tag">Labour Cards</span><h3>Renewals Due</h3><p>Labour-card renewals due during the next 60 days.</p><strong>3</strong></article></div>
+        </section>
+
+        <section class="view" id="assets">
+          <div class="heading"><div><span class="eyebrow">Asset Custody</span><h1>Company Assets</h1><p>Issue, return and condition tracking for assets assigned to employees.</p></div><div class="actions"><button class="btn primary demo-action">+ Assign Asset</button></div></div>
+          <article class="panel module-hero"><span class="module-icon">AST</span><div><span class="live">Asset register ready</span><h2>Clear responsibility for every company asset</h2><p>Track laptops, phones, SIM cards, tools, vehicles and PPE issued to each employee.</p></div><div class="chart"><i></i><i></i><i></i><i></i></div></article>
+          <div class="cards"><article class="info-card"><span class="tag">Assigned</span><h3>Assets in Use</h3><p>Assets currently acknowledged by employees.</p><strong>74</strong></article><article class="info-card"><span class="tag">Available</span><h3>In Store</h3><p>Assets ready for allocation or replacement.</p><strong>18</strong></article><article class="info-card"><span class="tag">Service</span><h3>Maintenance Due</h3><p>Assets requiring inspection or maintenance.</p><strong>6</strong></article></div>
+        </section>
+
+        <section class="view" id="settings">
+          <div class="heading"><div><span class="eyebrow">Administration</span><h1>Portal Settings</h1><p>Company details, notification timings, access and data controls.</p></div><div class="actions"><button class="btn primary demo-action">Save Settings</button></div></div>
+          <div class="cards"><article class="info-card"><span class="tag">Company</span><h3>AAA Services</h3><p>Company branding, contact information and operating locations.</p></article><article class="info-card"><span class="tag">Alerts</span><h3>Expiry Notifications</h3><p>Configure email reminders at 90, 60, 30 and 7 days.</p></article><article class="info-card"><span class="tag">Security</span><h3>HR/Admin Access</h3><p>Production access will be restricted to approved HR administrators.</p></article></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast">This action is disabled in the management demo.</div>
+
+  <script>
+    const employees = [
+      { code: "AAA-001", name: "Ameen Rahman", department: "Operations", designation: "Operations Coordinator", mobile: "+968 92 345 671", expiry: "18 Aug 2026", status: "Active" },
+      { code: "AAA-002", name: "Fathima Noor", department: "Accounts", designation: "Accounts Officer", mobile: "+968 97 154 228", expiry: "12 Dec 2026", status: "Active" },
+      { code: "AAA-003", name: "Rohan Menon", department: "Procurement", designation: "Purchase Executive", mobile: "+968 91 620 483", expiry: "30 Jan 2027", status: "Active" },
+      { code: "AAA-004", name: "Zara Nazeem", department: "HR & Admin", designation: "HR Coordinator", mobile: "+968 99 541 670", expiry: "27 Aug 2026", status: "Active" },
+      { code: "AAA-005", name: "Imran Latheef", department: "Site Operations", designation: "Site Supervisor", mobile: "+968 90 746 155", expiry: "22 Aug 2026", status: "On Leave" },
+      { code: "AAA-006", name: "Naveen Kumar", department: "Sales", designation: "Sales Executive", mobile: "+968 94 388 260", expiry: "01 Jun 2027", status: "Active" }
+    ];
+
+    const titles = { dashboard: "Dashboard", employees: "Employee Directory", documents: "Employee Documents", attendance: "Leave & Attendance", payroll: "Payroll & WPS", contracts: "Contracts & Visas", assets: "Company Assets", settings: "Portal Settings" };
+    const initials = name => name.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase();
+    const status = value => `<span class="status ${value === "Active" ? "active" : "leave"}">${value}</span>`;
+    const identity = employee => `<div class="person"><span class="person-icon">${initials(employee.name)}</span><span><strong>${employee.name}</strong><small>${employee.code}</small></span></div>`;
+
+    function renderDashboard() {
+      document.getElementById("dashboardRows").innerHTML = employees.slice(0,5).map(employee => `<tr><td>${identity(employee)}</td><td>${employee.department}</td><td>${employee.expiry}</td><td>${status(employee.status)}</td></tr>`).join("");
+    }
+
+    function renderEmployees() {
+      const search = document.getElementById("employeeSearch").value.trim().toLowerCase();
+      const department = document.getElementById("departmentFilter").value;
+      const rows = employees.filter(employee => {
+        const matchesSearch = !search || [employee.code, employee.name, employee.department, employee.designation, employee.mobile].some(value => value.toLowerCase().includes(search));
+        const matchesDepartment = department === "All departments" || employee.department === department;
+        return matchesSearch && matchesDepartment;
+      });
+      document.getElementById("employeeRows").innerHTML = rows.length ? rows.map(employee => `<tr><td>${identity(employee)}</td><td>${employee.department}</td><td>${employee.designation}</td><td>${employee.mobile}</td><td>${employee.expiry}</td><td>${status(employee.status)}</td></tr>`).join("") : `<tr><td colspan="6">No matching sample employees found.</td></tr>`;
+    }
+
+    function openView(view) {
+      document.querySelectorAll(".view").forEach(section => section.classList.toggle("active", section.id === view));
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+      document.getElementById("topTitle").textContent = titles[view];
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let toastTimer;
+    function showToast(message = "This action is disabled in the management demo.") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
+    document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => openView(button.dataset.go)));
+    document.querySelectorAll(".demo-action").forEach(button => button.addEventListener("click", () => showToast()));
+    document.getElementById("employeeSearch").addEventListener("input", renderEmployees);
+    document.getElementById("departmentFilter").addEventListener("change", renderEmployees);
+    document.getElementById("globalSearch").addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        openView("employees");
+        document.getElementById("employeeSearch").value = event.currentTarget.value;
+        renderEmployees();
+      }
+    });
+    document.getElementById("menu").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+    });
+    document.getElementById("overlay").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    });
+
+    renderDashboard();
+    renderEmployees();
+  </script>
+</body>
+</html>
